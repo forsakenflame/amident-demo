@@ -9,10 +9,10 @@ window.AMI = {
      лист → «CSV» → скопировать ссылку сюда. Пусто — сайт берёт данные из этого файла.
      Адрес сайта с ?local — данные из папки data/ (для проверки без Google). */
   sheets: {
-    prices: '',
-    doctors: '',
-    faq: '',
-    contacts: '',
+    prices: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSHwRkKEBjnsU3aA_vEXoya4vWkLGCj89XGNEYlPwP6lrsJ0g3P7xUVoYtL7ND5OUDoecVUzJX1rAEm/pub?single=true&output=csv&gid=1194431511',
+    doctors: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSHwRkKEBjnsU3aA_vEXoya4vWkLGCj89XGNEYlPwP6lrsJ0g3P7xUVoYtL7ND5OUDoecVUzJX1rAEm/pub?single=true&output=csv&gid=466360873',
+    faq: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSHwRkKEBjnsU3aA_vEXoya4vWkLGCj89XGNEYlPwP6lrsJ0g3P7xUVoYtL7ND5OUDoecVUzJX1rAEm/pub?single=true&output=csv&gid=284815974',
+    contacts: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSHwRkKEBjnsU3aA_vEXoya4vWkLGCj89XGNEYlPwP6lrsJ0g3P7xUVoYtL7ND5OUDoecVUzJX1rAEm/pub?single=true&output=csv&gid=1191526622',
   },
 
   name: 'AmiDent',
