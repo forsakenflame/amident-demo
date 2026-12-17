@@ -82,8 +82,26 @@
     const r = track.getBoundingClientRect();
     const span = r.height - innerHeight;
     const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
-    explodeAt(clamp01((p - 0.02) / 0.34));
+    setExplode(r.top < innerHeight * 0.15 ? 1 : 0);
     setActive(p < 0.42 ? 'crown' : p < 0.71 ? 'abut' : 'screw');
+  }
+  // разбор/сборка идут по времени (~1,1 с), а не растягиваются на прокрутку:
+  // раздел встал на место — зуб разбирается сам; уехали выше — собирается
+  let exCur = 0, exFrom = 0, exTo = 0, exT0 = 0, exRun = false;
+  const EX_MS = 1100;
+  function exStep(now) {
+    const k = clamp01((now - exT0) / EX_MS);
+    exCur = exFrom + (exTo - exFrom) * k;
+    explodeAt(exCur);
+    if (k < 1) requestAnimationFrame(exStep); else exRun = false;
+  }
+  function setExplode(to) {
+    if (to === exTo) return;
+    exFrom = exCur; exTo = to;
+    // если повернули на полпути — едем назад за оставшееся время
+    exT0 = performance.now() - (1 - Math.abs(exTo - exFrom)) * EX_MS;
+    exFrom = exTo === 1 ? 0 : 1;
+    if (!exRun) { exRun = true; requestAnimationFrame(exStep); }
   }
   let ticking = false;
   const onScrollExplode = () => {
