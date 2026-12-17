@@ -620,3 +620,9 @@ html.is-locked { overflow: hidden; }
 .doc__pic img, .dd__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dd__pic.is-photo { background: #e9edf4; }
 .doc__init { display: grid; place-items: center; width: 100%; height: 100%; font: 600 44px/1 var(--display); color: var(--ti); }
+
+/* ---------- Сумма в плане: «бег» цифр ---------- */
+#planTotal, #sumTotal { font-variant-numeric: tabular-nums; display: inline-block; }
+@keyframes tickPop { 40% { transform: scale(1.06); } to { transform: none; } }
+#planTotal.is-tick, #sumTotal.is-tick { animation: tickPop .35s var(--ease); }
+@media (prefers-reduced-motion: reduce) { #planTotal.is-tick, #sumTotal.is-tick { animation: none; } }

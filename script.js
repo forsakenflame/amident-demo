@@ -219,6 +219,23 @@
     renderPlan();
     if (focusSel) { const f = $(focusSel); if (f) f.focus({ preventScroll: true }); }
   }
+  /* Сумма «бежит» от старого значения к новому (с 0 — при первой услуге) */
+  let justAdded = null;
+  function countTo(el, to) {
+    const from = Number(el.dataset.v || 0);
+    el.dataset.v = to;
+    cancelAnimationFrame(el._raf);
+    if (reduce || from === to) { el.textContent = money(to); return; }
+    const t0 = performance.now(), dur = Math.min(1100, 550 + Math.abs(to - from) / 1200);
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 4);
+      el.textContent = money(Math.round((from + (to - from) * e) / 100) * 100);
+      if (k < 1) el._raf = requestAnimationFrame(step);
+      else { el.textContent = money(to); el.classList.remove('is-tick'); void el.offsetWidth; el.classList.add('is-tick'); }
+    };
+    el._raf = requestAnimationFrame(step);
+  }
   function renderPlan() {
     const chosen = items.filter((i) => qty[i.id]);
     const total = chosen.reduce((s, i) => s + i.price * qty[i.id], 0);
@@ -226,8 +243,13 @@
       `<li><span>${i[lang]}${qty[i.id] > 1 ? ' × ' + qty[i.id] : ''}</span><b>${money(i.price * qty[i.id])}</b>
         <button type="button" class="plan__x" data-rm="${i.id}" aria-label="${t('remove')}: ${i[lang]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>`).join('');
     $('#planEmpty').hidden = chosen.length > 0;
-    $('#planTotal').textContent = money(total);
-    $('#sumTotal').textContent = money(total);
+    countTo($('#planTotal'), total);
+    countTo($('#sumTotal'), total);
+    if (justAdded) {
+      const b = $(`#planRows [data-rm="${justAdded}"]`)?.previousElementSibling;
+      if (b && !reduce) { b.dataset.v = 0; b.textContent = money(0); countTo(b, byId[justAdded].price * qty[justAdded]); }
+      justAdded = null;
+    }
     $('#planMonth').innerHTML = total
       ? `${t('month').replace('{x}', money(Math.ceil(total / D.months / 100) * 100)).replace('{m}', D.months)} <span class="ex ex--dark">${t('monthEx')}</span>` : '';
     $('#planSend').disabled = !chosen.length;
@@ -273,7 +295,7 @@
       return;
     }
     if (ev.target.closest('.svc__qty')) return;
-    if (qty[id]) delete qty[id]; else qty[id] = 1;
+    if (qty[id]) delete qty[id]; else { qty[id] = 1; justAdded = id; }
     renderCalc(`.svc[data-id="${id}"] .svc__add`);
     if (qty[id]) { const c = $(`.svc[data-id="${id}"]`); c.classList.add('is-pop'); }
   });
@@ -297,8 +319,11 @@
 
   function openWA(text) {
     const url = `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(text)}`;
-    const w = window.open(url, '_blank', 'noopener');
-    if (!w) location.href = url;
+    // без 'noopener' в параметрах: с ним браузер всегда возвращает null,
+    // и сайт по ошибке уходил в WhatsApp ещё и в текущей вкладке
+    const w = window.open(url, '_blank');
+    if (w) { try { w.opener = null; } catch (e) { /* ничего */ } }
+    else location.href = url;   // окно заблокировали — открываем здесь
   }
 
   /* ---------- 4. Форма записи ---------- */
