@@ -9,19 +9,68 @@ window.AMI_ART = (() => {
 
   /* ---------- Имплант ---------- */
   const CROWN = 'M96 170 C78 152 62 120 62 86 C62 50 78 22 106 18 C122 16 134 28 150 28 C166 28 178 16 194 18 C222 22 238 50 238 86 C238 120 222 152 204 170 C184 184 116 184 96 170 Z';
-  const BODY = 'M110 230 L190 230 L180 350 Q150 386 120 350 Z';
-  const BODY_WIDE = 'M105 244 L195 244 L185 349 Q150 390 115 349 Z';
   const PITCH = 15;
+  /* Винт рисуется заново в каждом кадре: спиральная резьба (каждый виток —
+     полвитка спереди, от левого края к правому, на полшага ниже) и режущие
+     канавки у кончика, которые поворачиваются вместе с винтом. */
+  const CX = 150, TOP = 232, TIP = 384;
+  const rc = (y) => y < 352 ? 33 - (y - TOP) * 0.075 : 24 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 352) / 32, 2)));
+  const ro = (y) => (y < 244 ? 0 : y < 262 ? (y - 244) / 18 : y > 356 ? Math.max(0, 1 - (y - 356) / 12) : 1) * 8 + rc(y);
+  let core = `M${CX - 33} ${TOP}`;
+  for (let y = TOP; y <= TIP; y += 4) core += ` L${(CX + rc(y)).toFixed(1)} ${y}`;
+  for (let y = TIP; y >= TOP; y -= 4) core += ` L${(CX - rc(y)).toFixed(1)} ${y}`;
+  const CORE = core + ' Z';
+  let env = `M${CX - 34} ${TOP}`;
+  for (let y = TOP; y <= TIP; y += 3) env += ` L${(CX + ro(y) + 1.5).toFixed(1)} ${y}`;
+  for (let y = TIP; y >= TOP; y -= 3) env += ` L${(CX - ro(y) - 1.5).toFixed(1)} ${y}`;
+  const ENV = env + ' Z';
+
+  // один виток спереди: θ от −90° до 90°, лёгкий прогиб вниз — смотрим чуть сверху
+  function crest(y0, dy) {
+    let d = '';
+    for (let i = 0; i <= 14; i++) {
+      const th = -Math.PI / 2 + Math.PI * i / 14;
+      const y = y0 + PITCH * (th + Math.PI / 2) / (2 * Math.PI);
+      const r = ro(y);
+      if (r < rc(y) + 0.5) continue;
+      d += (d ? ' L' : 'M') + (CX + r * Math.sin(th)).toFixed(1) + ' ' + (y + 3.4 * Math.cos(th) + dy).toFixed(1);
+    }
+    return d;
+  }
+  // y — сдвиг винта вниз; резьба стоит в «кости» на месте, поворот = 2π·y/шаг
+  function screwParts(u, y) {
+    let thr = '';
+    const off = ((-y % PITCH) + PITCH) % PITCH;
+    for (let y0 = 240 + off - PITCH; y0 < 368; y0 += PITCH) {
+      const a = crest(y0, 0);
+      if (!a) continue;
+      thr += `<path d="${crest(y0, 4.6)}" stroke="#2c3550" stroke-width="3.6" opacity=".6"/>` +
+             `<path d="${a}" stroke="url(#${u}tc)" stroke-width="5.6"/>` +
+             `<path d="${crest(y0, -1.9)}" stroke="#fff" stroke-width="1.4" opacity=".9"/>`;
+    }
+    // четыре режущие канавки у кончика
+    const rot = 2 * Math.PI * y / PITCH;
+    let flu = '';
+    for (let j = 0; j < 4; j++) {
+      const pts = [], wid = [];
+      for (let yy = 314; yy <= 378; yy += 4) {
+        const a = rot + j * Math.PI / 2 + (yy - 314) * 0.016;
+        const c = Math.cos(a);
+        if (c < 0.05) { if (pts.length) break; continue; }
+        pts.push([CX + rc(yy) * Math.sin(a), yy]); wid.push((2 + 13 * c) * Math.min(1, (yy - 310) / 16) * (rc(yy) / 30));
+      }
+      if (pts.length < 3) continue;
+      const L = pts.map(([x, yy], i) => `${(x - wid[i] / 2).toFixed(1)} ${yy}`);
+      const R = pts.map(([x, yy], i) => `${(x + wid[i] / 2).toFixed(1)} ${yy}`).reverse();
+      flu += `<path d="M${L.join(' L')} L${R.join(' L')} Z" fill="url(#${u}fl)"/>` +
+             `<path d="M${pts.map(([x, yy], i) => `${(x + wid[i] / 2 + .6).toFixed(1)} ${yy}`).join(' L')}" stroke="#fff" stroke-width="1.3" opacity=".8" fill="none"/>`;
+    }
+    return { thr, flu };
+  }
 
   function implantSVG(viewBox) {
     const u = 'm' + (++uid);
-    let threads = '';
-    for (let y = 196; y <= 410; y += PITCH) {
-      // гребень резьбы светлый, впадина тёмная
-      threads += `<path d="M84 ${y} L216 ${y + 9}" stroke="#d4dae3" stroke-width="9"/>` +
-                 `<path d="M84 ${y - 3.2} L216 ${y + 5.8}" stroke="#ffffff" stroke-width="2" opacity=".9"/>` +
-                 `<path d="M84 ${y + 6.4} L216 ${y + 15.4}" stroke="#4f5970" stroke-width="2.6" opacity=".85"/>`;
-    }
+    const sp = screwParts(u, 0);
     return `
 <svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" focusable="false">
   <defs>
@@ -49,20 +98,26 @@ window.AMI_ART = (() => {
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
     <clipPath id="${u}cc"><path d="${CROWN}"/></clipPath>
-    <clipPath id="${u}bw"><path d="${BODY_WIDE}"/></clipPath>
+    <clipPath id="${u}bw"><path d="${ENV}"/></clipPath>
+    <linearGradient id="${u}fl" x1="0" x2="1"><stop offset="0" stop-color="#2a3350" stop-opacity=".85"/><stop offset="1" stop-color="#7d889f" stop-opacity=".75"/></linearGradient>
+    <linearGradient id="${u}tc" gradientUnits="userSpaceOnUse" x1="108" x2="192">
+      <stop offset="0" stop-color="#8590a6"/><stop offset=".3" stop-color="#e6eaf0"/>
+      <stop offset=".45" stop-color="#ffffff"/><stop offset=".72" stop-color="#b4bccb"/><stop offset="1" stop-color="#6c7890"/>
+    </linearGradient>
     <filter id="${u}b6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
     <filter id="${u}b3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
   </defs>
 
-  <g class="pt pt--screw">
-    <path d="${BODY}" fill="url(#${u}ti)"/>
+  <g class="pt pt--screw" data-u="${u}">
+    <path d="${CORE}" fill="url(#${u}ti)"/>
     <g clip-path="url(#${u}bw)">
-      <g class="thr">${threads}</g>
-      <rect x="96" y="226" width="108" height="170" fill="url(#${u}cyl)"/>
-      <path d="M134 238 L131 352" stroke="#fff" stroke-width="7" opacity=".45" filter="url(#${u}b3)"/>
+      <g class="thr" fill="none" stroke-linecap="round" stroke-linejoin="round">${sp.thr}</g>
+      <g class="flu">${sp.flu}</g>
+      <path d="${ENV}" fill="url(#${u}cyl)"/>
+      <path d="M133 238 L135 352" stroke="#fff" stroke-width="6" opacity=".35" filter="url(#${u}b3)"/>
     </g>
-    <ellipse cx="150" cy="231" rx="41" ry="5.5" fill="#c9d0db"/>
-    <ellipse cx="150" cy="231" rx="13" ry="2.6" fill="#59647a"/>
+    <ellipse cx="150" cy="232" rx="34" ry="5" fill="#c9d0db"/>
+    <ellipse cx="150" cy="232" rx="11" ry="2.4" fill="#59647a"/>
   </g>
 
   <g class="pt pt--abut">
@@ -95,11 +150,11 @@ window.AMI_ART = (() => {
   /* положение винта: y сдвиг; резьба стоит на месте относительно экрана —
      так глаз видит, что винт крутится, а не просто едет */
   function setScrew(svg, y) {
-    const s = svg.querySelector('.pt--screw');
-    const thr = svg.querySelector('.thr');
-    s.setAttribute('transform', `translate(0 ${y.toFixed(2)})`);
-    const off = ((-y % PITCH) + PITCH) % PITCH;
-    thr.setAttribute('transform', `translate(0 ${(off - PITCH).toFixed(2)})`);
+    const g = svg.querySelector('.pt--screw');
+    g.setAttribute('transform', `translate(0 ${y.toFixed(2)})`);
+    const sp = screwParts(g.dataset.u, y);
+    g.querySelector('.thr').innerHTML = sp.thr;
+    g.querySelector('.flu').innerHTML = sp.flu;
   }
 
   /* ---------- Врачи: старая рисованная анимация ---------- */

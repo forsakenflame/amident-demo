@@ -28,21 +28,22 @@
   const heroSvg = $('.implant--hero svg');
   const hS = $('.pt--screw', heroSvg), hA = $('.pt--abut', heroSvg), hC = $('.pt--crown', heroSvg), hShine = $('.shine', heroSvg);
   function heroFrame(ms) {
-    const k1 = clamp01(ms / 1700);
-    ART.setScrew(heroSvg, -64 * (1 - outCubic(k1)));
+    // винт ввинчивается: ~4 оборота, к концу замедляется, как под ключом
+    const k1 = clamp01(ms / 2000);
+    ART.setScrew(heroSvg, -60 * Math.pow(1 - k1, 2.2));
     hS.style.opacity = clamp01(ms / 260);
-    const k2 = clamp01((ms - 1350) / 700);
+    const k2 = clamp01((ms - 1650) / 700);
     hA.setAttribute('transform', `translate(0 ${(-56 * (1 - outCubic(k2))).toFixed(2)})`);
-    hA.style.opacity = clamp01((ms - 1350) / 240);
-    const k3 = clamp01((ms - 1850) / 1000);
+    hA.style.opacity = clamp01((ms - 1650) / 240);
+    const k3 = clamp01((ms - 2150) / 1000);
     const y3 = -120 * (1 - outBack(k3));
     const r3 = -9 * (1 - outCubic(k3));
     hC.setAttribute('transform', `translate(0 ${y3.toFixed(2)}) rotate(${r3.toFixed(2)} 150 100)`);
-    hC.style.opacity = clamp01((ms - 1850) / 300);
-    const k4 = clamp01((ms - 2750) / 900);
+    hC.style.opacity = clamp01((ms - 2150) / 300);
+    const k4 = clamp01((ms - 3050) / 900);
     hShine.setAttribute('transform', `translate(${(-200 + 420 * inOut(k4)).toFixed(1)} 0) rotate(18 150 100)`);
     hShine.setAttribute('opacity', k4 > 0 && k4 < 1 ? '1' : '0');
-    return ms < 3700;
+    return ms < 4000;
   }
   function playHero() {
     if (reduce) { heroFrame(99999); return; }
@@ -68,16 +69,20 @@
     parts.forEach((p) => p.classList.toggle('is-on', p.dataset.part === name));
     if (name) big.dataset.active = name; else delete big.dataset.active;
   }
+  // разбор по очереди: коронка снимается с лёгким наклоном → абатмент
+  // поднимается → винт выкручивается вниз (резьба вращается)
   function explodeAt(e) {
-    pc.setAttribute('transform', `translate(0 ${(-80 * e).toFixed(2)})`);
-    pa.setAttribute('transform', `translate(0 ${(-16 * e).toFixed(2)})`);
-    ART.setScrew(bigSvg, 62 * e);   // винт «выкручивается» вниз
+    const kc = ease(e / 0.55), ka = ease((e - 0.22) / 0.5), ks = ease((e - 0.36) / 0.64);
+    const tilt = -6 * Math.sin(Math.PI * kc);
+    pc.setAttribute('transform', `translate(0 ${(-96 * kc).toFixed(2)}) rotate(${tilt.toFixed(2)} 150 170)`);
+    pa.setAttribute('transform', `translate(0 ${(-28 * ka).toFixed(2)})`);
+    ART.setScrew(bigSvg, 66 * ks);
   }
   function explodeFrame() {
     const r = track.getBoundingClientRect();
     const span = r.height - innerHeight;
     const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
-    explodeAt(ease((p - 0.02) / 0.24));
+    explodeAt(clamp01((p - 0.02) / 0.34));
     setActive(p < 0.42 ? 'crown' : p < 0.71 ? 'abut' : 'screw');
   }
   let ticking = false;
