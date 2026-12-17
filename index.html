@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AmiDent — имплантация и коронки в Астане</title>
+<meta name="description" content="Стоматология AmiDent на Кошкарбаева, 48: импланты с пожизненной гарантией, коронки из циркония, лечение. Посчитайте стоимость на сайте и запишитесь в WhatsApp.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f4f6fa">
+<meta property="og:title" content="AmiDent — имплантация и коронки в Астане">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://forsakenflame.github.io/amident-demo/">
+<meta property="og:image" content="https://forsakenflame.github.io/amident-demo/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:description" content="Импланты с пожизненной гарантией и коронки из циркония. Посчитайте стоимость и запишитесь онлайн.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+<a class="skip" href="#price" data-i18n="skip">Перейти к ценам</a>
+
+<header class="top" id="top">
+  <div class="top__in">
+    <a class="logo" href="#hero" aria-label="AmiDent — наверх" data-i18n-aria="logoAria">
+      <svg class="logo__mark" viewBox="0 0 40 44" aria-hidden="true">
+        <path d="M8 6c4-3.5 8-2.5 12 0 4-2.5 8-3.5 12 0 4 3.5 3.6 10 1.2 16.5-1.2 3.2-2 6.2-2.6 9.7-.8 4.8-2.2 8.8-4.4 8.8-2.4 0-2.8-6.6-6.2-6.6s-3.8 6.6-6.2 6.6c-2.2 0-3.6-4-4.4-8.8-.6-3.5-1.4-6.5-2.6-9.7C4.4 16 4 9.5 8 6Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M15 13h10M16 17h8M16.6 21h6.8M17.2 25h5.6M18 29h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span class="logo__word">AmiDent</span>
+    </a>
+    <nav class="nav" aria-label="Разделы" data-i18n-aria="navAria">
+      <a href="#implant" data-i18n="navImplant">Имплант</a>
+      <a href="#price" data-i18n="navPrice">Цены</a>
+      <a href="#doctors" data-i18n="navDoctors">Врачи</a>
+      <a href="#contacts" data-i18n="navContacts">Контакты</a>
+    </nav>
+    <div class="top__end">
+      <div class="lang" role="group" aria-label="Язык">
+        <button type="button" data-lang="kk" aria-pressed="false">KZ</button>
+        <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+      </div>
+      <a class="key key--sm top__cta" href="#contacts"><span data-i18n="book">Записаться</span></a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Меню" data-i18n-aria="menu"><i></i><i></i></button>
+    </div>
+  </div>
+  <div class="sheet" id="sheet" hidden>
+    <a href="#implant" data-i18n="navImplant">Имплант</a>
+    <a href="#price" data-i18n="navPrice">Цены</a>
+    <a href="#doctors" data-i18n="navDoctors">Врачи</a>
+    <a href="#contacts" data-i18n="navContacts">Контакты</a>
+  </div>
+</header>
+
+<main>
+  <!-- ПЕРВЫЙ ЭКРАН: имплант собирается при загрузке -->
+  <section class="hero" id="hero">
+    <div class="wrap hero__in">
+      <div class="hero__text">
+        <p class="hero__where" data-i18n="heroWhere">Стоматология на Кошкарбаева, 48</p>
+        <h1 class="hero__title" data-i18n="heroTitle">Новый зуб, который останется с&nbsp;вами</h1>
+        <p class="hero__lead" data-i18n="heroLead">Ставим импланты с пожизненной гарантией и коронки из циркония. До начала лечения врач объяснит каждый шаг и назовёт итоговую цену.</p>
+        <div class="hero__btns">
+          <a class="key" href="#contacts"><span data-i18n="heroBook">Записаться на консультацию</span></a>
+          <a class="ghost" href="#price" data-i18n="heroCalc">Посчитать стоимость</a>
+        </div>
+        <ul class="hero__facts">
+          <li><b class="star" aria-hidden="true">★</b> <span data-i18n="factRating">4.7 в 2ГИС, 63 оценки</span></li>
+          <li data-i18n="factWarranty">Пожизненная гарантия на импланты</li>
+          <li data-i18n="factParking">Бесплатная парковка на 60 машин</li>
+        </ul>
+        <div class="urgent">
+          <div class="urgent__txt">
+            <b data-i18n="urgT">Болит зуб прямо сейчас?</b>
+            <span class="status js-status"><i></i><span class="status__t"></span></span>
+          </div>
+          <a class="urgent__btn" id="urgentBtn" target="_blank" rel="noopener" data-i18n="urgBtn">Написать: срочно</a>
+        </div>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <div class="halo"></div>
+        <div class="implant implant--hero" data-implant></div>
+        <div class="plinth"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ИЗ ЧЕГО СДЕЛАН ЗУБ: при прокрутке имплант разбирается на части -->
+  <section class="explode" id="implant">
+    <div class="explode__track">
+      <div class="explode__stage wrap">
+        <div class="explode__art" aria-hidden="true">
+          <div class="implant implant--big" data-implant></div>
+        </div>
+        <div class="explode__text">
+          <h2 class="h2" data-i18n="exTitle">Из чего сделан ваш новый зуб</h2>
+          <ol class="parts" role="list">
+            <li class="part" data-part="crown">
+              <button type="button" class="part__name"><span class="part__n">1</span><span data-i18n="pCrown">Коронка</span></button>
+              <div class="part__body"><div class="part__in">
+                <p data-i18n="pCrownT">Цирконий: прочный, как металл, и пропускает свет, как живой зуб. Цвет подбирают под соседние зубы, поэтому коронку не отличить.</p>
+                <p class="part__price"><span data-i18n="pCrownP">На импланте</span> <b>110&nbsp;000&nbsp;₸</b></p>
+              </div></div>
+            </li>
+            <li class="part" data-part="abut">
+              <button type="button" class="part__name"><span class="part__n">2</span><span data-i18n="pAbut">Абатмент</span></button>
+              <div class="part__body"><div class="part__in">
+                <p data-i18n="pAbutT">Переходник между имплантом и коронкой. Его не видно под десной, он держит коронку ровно и под нужным углом.</p>
+              </div></div>
+            </li>
+            <li class="part" data-part="screw">
+              <button type="button" class="part__name"><span class="part__n">3</span><span data-i18n="pScrew">Имплант</span></button>
+              <div class="part__body"><div class="part__in">
+                <p data-i18n="pScrewT">Титановый винт вместо корня. Он срастается с костью за 3–6 месяцев и дальше работает как свой зуб. На импланты клиника даёт пожизненную гарантию.</p>
+              </div></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- СКОЛЬКО ВРЕМЕНИ ЗАЙМЁТ ИМПЛАНТ -->
+  <section class="sec time" id="time">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="h2" data-i18n="tlTitle">Сколько времени займёт имплант</h2>
+        <p class="lead" data-i18n="tlLead">Чаще всего от 3 до 6 месяцев. Почти всё это время имплант просто приживается, а вы живёте обычной жизнью.</p>
+      </div>
+      <ol class="tl" role="list">
+        <li class="tl__step"><span class="tl__dot" aria-hidden="true">1</span><span class="tl__when" data-i18n="tl1w">День 1</span><h3 data-i18n="tl1">Осмотр и снимок</h3><p data-i18n="tl1t">Врач смотрит кость и составляет план с итоговой ценой.</p></li>
+        <li class="tl__step"><span class="tl__dot" aria-hidden="true">2</span><span class="tl__when" data-i18n="tl2w">В течение 2 недель</span><h3 data-i18n="tl2">Установка импланта</h3><p data-i18n="tl2t">Около часа под местной анестезией. Домой в тот же день.</p></li>
+        <li class="tl__step tl__step--long"><span class="tl__dot" aria-hidden="true">3</span><span class="tl__when" data-i18n="tl3w">3–6 месяцев</span><h3 data-i18n="tl3">Приживление</h3><p data-i18n="tl3t">Имплант срастается с костью. В клинику только на контрольный осмотр.</p></li>
+        <li class="tl__step"><span class="tl__dot" aria-hidden="true">4</span><span class="tl__when" data-i18n="tl4w">1–2 недели</span><h3 data-i18n="tl4">Коронка</h3><p data-i18n="tl4t">Снимают слепок, делают коронку из циркония и ставят на имплант.</p></li>
+      </ol>
+      <p class="note" data-i18n="tlNote">Сроки примерные: точнее врач скажет после снимка.</p>
+    </div>
+  </section>
+
+  <!-- КАЛЬКУЛЯТОР -->
+  <section class="sec price" id="price">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="h2" data-i18n="prTitle">Сколько это будет стоить</h2>
+        <p class="lead" data-i18n="prLead">Отметьте, что нужно сделать, и сумма посчитается сразу. Точную цену врач назовёт после осмотра.</p>
+      </div>
+      <div class="calc">
+        <div class="calc__main">
+          <div class="tabs" role="tablist" id="calcTabs" aria-label="Направления" data-i18n-aria="tabsAria"></div>
+          <div class="svcs" id="calcList" role="tabpanel"></div>
+        </div>
+        <aside class="plan" id="plan" aria-live="polite">
+          <h3 class="plan__title" data-i18n="planTitle">Ваш предварительный план</h3>
+          <ul class="plan__rows" id="planRows"></ul>
+          <p class="plan__empty" id="planEmpty" data-i18n="planEmpty">Пока пусто. Нажмите на услугу слева, и она появится здесь.</p>
+          <div class="plan__sum">
+            <span data-i18n="planTotal">Итого</span>
+            <b id="planTotal">0 ₸</b>
+          </div>
+          <p class="plan__month" id="planMonth"></p>
+          <button type="button" class="key key--light" id="planSend" disabled><span data-i18n="planSend">Отправить план в WhatsApp</span></button>
+          <button type="button" class="plan__reset" id="planReset" hidden data-i18n="planReset">Очистить</button>
+        </aside>
+      </div>
+      <p class="note" data-i18n="prNote">Цены с пометкой «пример» условные, их заменит клиника. Остальные взяты из Instagram клиники.</p>
+    </div>
+  </section>
+
+  <!-- ПЕРВЫЙ ВИЗИТ -->
+  <section class="sec visit">
+    <div class="wrap">
+      <h2 class="h2" data-i18n="vTitle">Как проходит первый визит</h2>
+      <ol class="steps" role="list">
+        <li class="step"><span class="step__n">1</span><h3 data-i18n="v1">Осмотр и снимок</h3><p data-i18n="v1t">Врач смотрит зубы и делает снимок, чтобы увидеть корни и кость.</p></li>
+        <li class="step"><span class="step__n">2</span><h3 data-i18n="v2">План и цена</h3><p data-i18n="v2t">Вы получаете план лечения с итоговой суммой. Решаете спокойно, без давления.</p></li>
+        <li class="step"><span class="step__n">3</span><h3 data-i18n="v3">Лечение</h3><p data-i18n="v3t">Работаем под анестезией. Врач говорит, что делает, и спрашивает, как вы себя чувствуете.</p></li>
+      </ol>
+    </div>
+  </section>
+
+
+  <!-- ДЛЯ ВСЕЙ СЕМЬИ -->
+  <section class="sec family">
+    <div class="wrap">
+      <h2 class="h2" data-i18n="famTitle">Для всей семьи</h2>
+      <div class="fam">
+        <article class="fam__card">
+          <div class="fam__art" data-mascot="adult" aria-hidden="true"></div>
+          <div class="fam__body">
+            <h3 data-i18n="famA">Взрослым</h3>
+            <ul role="list">
+              <li data-i18n="famA1">Имплантация и коронки</li>
+              <li data-i18n="famA2">Лечение и профессиональная чистка</li>
+              <li data-i18n="famA3">Неотложная помощь, если болит</li>
+            </ul>
+          </div>
+        </article>
+        <article class="fam__card">
+          <div class="fam__art fam__art--kid" data-mascot="kid" aria-hidden="true"></div>
+          <div class="fam__body">
+            <h3 data-i18n="famK">Детям</h3>
+            <ul role="list">
+              <li data-i18n="famK1">Детский ортодонт: ровные зубы с детства</li>
+              <li data-i18n="famK2">Детский стоматолог-хирург</li>
+              <li data-i18n="famK3">Врач объясняет ребёнку, что будет делать</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВРАЧИ -->
+  <section class="sec doctors" id="doctors">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="h2" data-i18n="dTitle">Врачи</h2>
+        <p class="lead" data-i18n="dLead">В отзывах пациенты чаще всего пишут о враче, а не о клинике. Здесь будут фото и имена команды.</p>
+      </div>
+      <ul class="docs" role="list" id="docs"></ul>
+    </div>
+  </section>
+
+  <!-- ОЦЕНКИ -->
+  <section class="sec rate">
+    <div class="wrap rate__in">
+      <div class="rate__big">
+        <b id="rateValue">4.7</b>
+        <span class="stars" aria-hidden="true"><i style="--f:1"></i><i style="--f:1"></i><i style="--f:1"></i><i style="--f:1"></i><i style="--f:.7"></i></span>
+      </div>
+      <div class="rate__text">
+        <h2 class="h2" data-i18n="rTitle">Оценки пациентов в 2ГИС</h2>
+        <p class="lead" id="rateSrc"></p>
+        <ul class="tags" role="list">
+          <li data-i18n="t1">Хорошие врачи</li>
+          <li data-i18n="t2">Чисто и уютно</li>
+          <li data-i18n="t3">Приветливый персонал</li>
+          <li data-i18n="t4">Отличный сервис</li>
+        </ul>
+        <a class="ghost" id="gisReviews" target="_blank" rel="noopener" data-i18n="rRead">Читать отзывы в 2ГИС</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ВОПРОСЫ -->
+  <section class="sec faq" id="faq">
+    <div class="wrap faq__in">
+      <div class="head">
+        <h2 class="h2" data-i18n="faqTitle">Частые вопросы</h2>
+        <p class="lead"><span data-i18n="faqLead">Не нашли ответ? Напишите администратору в WhatsApp.</span> <span class="ex" id="faqDraft" data-i18n="faqDraft">ответы — черновик</span></p>
+      </div>
+      <div class="acc"></div>
+    </div>
+  </section>
+
+  <!-- ЗАПИСЬ И КОНТАКТЫ -->
+  <section class="sec contacts" id="contacts">
+    <div class="wrap contacts__in">
+      <form class="form" id="form" novalidate>
+        <h2 class="h2" data-i18n="fTitle">Запись на консультацию</h2>
+        <p class="lead" data-i18n="fLead">Оставьте имя и телефон. Заявка откроется в WhatsApp, администратор ответит и подберёт время.</p>
+        <label class="field">
+          <span data-i18n="fName">Имя</span>
+          <input name="name" autocomplete="given-name" required maxlength="60">
+          <small class="err" data-i18n="fNameErr">Напишите, как к вам обращаться</small>
+        </label>
+        <label class="field">
+          <span data-i18n="fPhone">Телефон</span>
+          <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __" required>
+          <small class="err" data-i18n="fPhoneErr">Нужен номер из 10 цифр после +7</small>
+        </label>
+        <fieldset class="field">
+          <legend data-i18n="fWhat">Что беспокоит</legend>
+          <div class="seg" id="fWhat">
+            <label><input type="radio" name="what" value="imp" checked><span data-i18n="w1">Нет зуба</span></label>
+            <label><input type="radio" name="what" value="pain"><span data-i18n="w2">Болит зуб</span></label>
+            <label><input type="radio" name="what" value="crown"><span data-i18n="w3">Коронка</span></label>
+            <label><input type="radio" name="what" value="check"><span data-i18n="w4">Осмотр</span></label>
+          </div>
+        </fieldset>
+        <div class="form__doc" id="formDoc" hidden>
+          <span><span data-i18n="fDoc">Врач</span>: <b id="formDocName"></b></span>
+          <button type="button" id="formDocX" aria-label="Убрать врача" data-i18n-aria="fDocX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+        </div>
+        <button class="key key--wide" type="submit"><span data-i18n="fSend">Отправить в WhatsApp</span></button>
+        <p class="form__ok" id="formOk" hidden data-i18n="fOk">Готово: WhatsApp открылся в новой вкладке. Если нет, нажмите кнопку ещё раз.</p>
+      </form>
+      <div class="info">
+        <dl class="info__list">
+          <div><dt data-i18n="iAddr">Адрес</dt><dd id="iAddr"></dd></div>
+          <div><dt data-i18n="iHours">Часы</dt><dd><span id="iHours"></span><span class="status js-status"><i></i><span class="status__t"></span></span></dd></div>
+          <div><dt data-i18n="iPhone">Телефон</dt><dd><a id="iPhone"></a></dd></div>
+        </dl>
+        <div class="map">
+          <iframe id="map" title="Карта" loading="lazy" tabindex="-1"></iframe>
+          <span class="map__pin" aria-hidden="true"></span>
+          <a class="map__open" id="mapOpen" target="_blank" rel="noopener" data-i18n="iRoute">Открыть в 2ГИС</a>
+          <small class="map__copy">© OpenStreetMap</small>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span class="logo__word">AmiDent</span>
+    <p data-i18n="footDemo">Демо-версия сайта. Врачи, тексты и цены с пометкой «пример» условные.</p>
+    <a id="footInsta" target="_blank" rel="noopener">Instagram</a>
+  </div>
+</footer>
+
+<dialog class="dd" id="docDlg" aria-labelledby="ddName">
+  <div class="dd__in">
+    <button type="button" class="dd__x" id="ddClose" aria-label="Закрыть" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    <div class="dd__pic" id="ddPic"></div>
+    <div class="dd__body">
+      <span class="ex" data-i18n="ddEx">пример анкеты</span>
+      <h3 class="dd__name" id="ddName"></h3>
+      <p class="dd__role" id="ddRole"></p>
+      <p class="dd__about" id="ddAbout"></p>
+      <ul class="dd__list" id="ddList" role="list"></ul>
+      <button type="button" class="key key--wide" id="ddBook"><span data-i18n="ddBook">Записаться к этому врачу</span></button>
+    </div>
+  </div>
+</dialog>
+
+<div class="sumbar" id="sumbar" aria-hidden="true">
+  <span><span data-i18n="planTotal">Итого</span> <b id="sumTotal">0 ₸</b></span>
+  <a href="#plan" tabindex="-1" data-i18n="sumGo">Смотреть план</a>
+</div>
+<nav class="dock" aria-label="Связаться" data-i18n-aria="dockAria">
+  <a class="dock__call" id="dockCall" data-i18n="call">Позвонить</a>
+  <a class="dock__wa" id="dockWa" target="_blank" rel="noopener">WhatsApp</a>
+</nav>
+
+<script src="data.js?v=6"></script>
+<script src="sheets.js?v=6"></script>
+<script src="art.js?v=6"></script>
+<script src="i18n.js?v=6"></script>
+<script src="script.js?v=6"></script>
+</body>
+</html>
