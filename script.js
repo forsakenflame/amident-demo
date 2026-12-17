@@ -88,7 +88,7 @@
   // разбор/сборка идут по времени (~1,1 с), а не растягиваются на прокрутку:
   // раздел встал на место — зуб разбирается сам; уехали выше — собирается
   let exCur = 0, exFrom = 0, exTo = 0, exT0 = 0, exRun = false;
-  const EX_MS = 1100;
+  const EX_MS = 800;
   function exStep(now) {
     const k = clamp01((now - exT0) / EX_MS);
     exCur = exFrom + (exTo - exFrom) * k;
