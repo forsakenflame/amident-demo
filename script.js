@@ -88,7 +88,7 @@
   // разбор/сборка идут по времени (~1,1 с), а не растягиваются на прокрутку:
   // раздел встал на место — зуб разбирается сам; уехали выше — собирается
   let exCur = 0, exFrom = 0, exTo = 0, exT0 = 0, exRun = false;
-  const EX_MS = 800;
+  const EX_MS = 550;
   function exStep(now) {
     const k = clamp01((now - exT0) / EX_MS);
     exCur = exFrom + (exTo - exFrom) * k;
@@ -98,6 +98,7 @@
   function setExplode(to) {
     if (to === exTo) return;
     exFrom = exCur; exTo = to;
+    big.classList.toggle('is-apart', to === 1);
     // если повернули на полпути — едем назад за оставшееся время
     exT0 = performance.now() - (1 - Math.abs(exTo - exFrom)) * EX_MS;
     exFrom = exTo === 1 ? 0 : 1;
@@ -226,7 +227,7 @@
     el.dataset.v = to;
     cancelAnimationFrame(el._raf);
     if (reduce || from === to) { el.textContent = money(to); return; }
-    const t0 = performance.now(), dur = Math.min(1100, 550 + Math.abs(to - from) / 1200);
+    const t0 = performance.now(), dur = Math.min(650, 320 + Math.abs(to - from) / 2500);
     const step = (now) => {
       const k = Math.min(1, (now - t0) / dur);
       const e = 1 - Math.pow(1 - k, 4);

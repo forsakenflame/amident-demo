@@ -160,11 +160,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .implant--big { height: min(86%, 700px); aspect-ratio: 300 / 600; }
 .implant--big svg { height: 100%; width: auto; margin: 0 auto; }
-.implant--big .pt { transition: opacity .45s var(--ease); }
-.implant--big[data-active] .pt { opacity: .4; }
-.implant--big[data-active="crown"] .pt--crown,
-.implant--big[data-active="abut"] .pt--abut,
-.implant--big[data-active="screw"] .pt--screw { opacity: 1; }
+.implant--big .pt { transition: opacity .3s var(--ease); }
+/* части приглушаются только в разобранном виде; собранный зуб — цельный */
+.implant--big.is-apart[data-active] .pt { opacity: .4; }
+.implant--big.is-apart[data-active="crown"] .pt--crown,
+.implant--big.is-apart[data-active="abut"] .pt--abut,
+.implant--big.is-apart[data-active="screw"] .pt--screw { opacity: 1; }
 
 .parts { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 6px; }
 .part { border-top: 1px solid var(--line); }
