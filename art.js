@@ -70,6 +70,59 @@ window.AMI_ART = (() => {
     return { thr, flu };
   }
 
+  /* Коронка-моляр (по референсу): один цельный силуэт — сверху видны четыре
+     бугорка (задние выглядывают), спереди две выпуклые доли; форму задают
+     мягкие тени-складки и глянцевые блики, а не отдельные контуры. */
+  const MOLAR = 'M118 184 C96 176 66 150 62 112 C58 86 60 64 72 52 C76 32 102 16 122 22 C134 26 144 36 150 44 C156 36 166 22 184 20 C202 18 222 30 228 52 C240 66 244 90 238 114 C232 150 206 176 184 184 C166 190 136 190 118 184 Z';
+  function molar(u) {
+    const B = (n) => `filter="url(#${u}${n})"`;
+    return `
+    <defs>
+      <radialGradient id="${u}mg" cx=".34" cy=".3" r=".95">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#f8f9fa"/>
+        <stop offset=".6" stop-color="#e2e6ec"/><stop offset=".85" stop-color="#b9c2d1"/><stop offset="1" stop-color="#8e9ab1"/>
+      </radialGradient>
+      <radialGradient id="${u}sss" cx=".5" cy=".92" r=".5"><stop offset="0" stop-color="#f2e2c9" stop-opacity=".45"/><stop offset="1" stop-color="#f2e2c9" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${u}dome" cx=".42" cy=".38" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <clipPath id="${u}cc"><path d="${MOLAR}"/></clipPath>
+    </defs>
+    <path d="${MOLAR}" fill="url(#${u}mg)"/>
+    <g clip-path="url(#${u}cc)">
+      <path d="${MOLAR}" fill="url(#${u}sss)"/>
+      <!-- жевательная ямка между бугорками и бороздки -->
+      <ellipse cx="150" cy="54" rx="44" ry="13" fill="#9aa6bc" opacity=".55" ${B('b6')}/>
+      <path d="M150 38 C149 48 151 58 150 70" stroke="#7f8ca8" stroke-width="5" fill="none" opacity=".55" ${B('b3')}/>
+      <path d="M108 52 C124 58 138 56 150 56 C162 56 176 58 192 52" stroke="#8592ad" stroke-width="4" fill="none" opacity=".45" ${B('b3')}/>
+      <!-- задние бугорки отделены от передних мягкой тенью -->
+      <path d="M74 58 C94 46 122 44 146 54 M154 54 C178 44 206 46 226 58" stroke="#7f8ca8" stroke-width="5" fill="none" opacity=".6" ${B('b3')}/>
+      <!-- борозда между двумя передними долями -->
+      <path d="M150 48 C148 90 150 140 152 184" stroke="#7d8aa6" stroke-width="10" fill="none" opacity=".5" ${B('b6')}/>
+      <path d="M150 74 C149 100 150 130 151 160" stroke="#8a97b0" stroke-width="3" fill="none" opacity=".45" ${B('b1')}/>
+      <!-- купола передних бугорков -->
+      <ellipse cx="104" cy="74" rx="40" ry="30" fill="url(#${u}dome)"/>
+      <ellipse cx="196" cy="74" rx="40" ry="30" fill="url(#${u}dome)" opacity=".8"/>
+      <path d="M66 98 C84 108 122 110 146 98" stroke="#8592ad" stroke-width="5" fill="none" opacity=".45" ${B('b3')}/>
+      <path d="M154 98 C178 110 216 108 234 98" stroke="#8592ad" stroke-width="5" fill="none" opacity=".5" ${B('b3')}/>
+      <!-- выпуклость передних бугорков: полутень под ними -->
+      <path d="M64 108 C86 116 120 116 146 106 M154 106 C180 116 214 116 236 108" stroke="#a3aec2" stroke-width="10" fill="none" opacity=".35" ${B('b6')}/>
+      <!-- тень справа и у шейки -->
+      <ellipse cx="248" cy="118" rx="30" ry="84" fill="#6d7b98" opacity=".55" ${B('b6')}/>
+      <ellipse cx="150" cy="198" rx="74" ry="22" fill="#6d7b98" opacity=".6" ${B('b6')}/>
+      <!-- глянец: блики на бугорках и долях -->
+      <ellipse cx="100" cy="66" rx="20" ry="10" fill="#fff" opacity=".95" ${B('b3')} transform="rotate(-24 100 66)"/>
+      <ellipse cx="192" cy="64" rx="17" ry="8" fill="#fff" opacity=".75" ${B('b3')} transform="rotate(-16 192 64)"/>
+      <ellipse cx="114" cy="32" rx="10" ry="4.5" fill="#fff" opacity=".9" ${B('b1')} transform="rotate(-12 114 32)"/>
+      <ellipse cx="184" cy="30" rx="9" ry="4" fill="#fff" opacity=".7" ${B('b1')}/>
+      <ellipse cx="98" cy="128" rx="20" ry="40" fill="#fff" opacity=".7" ${B('b6')}/>
+      <path d="M80 104 C76 126 82 148 94 164" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".95" ${B('b1')}/>
+      <path d="M174 110 C170 132 174 150 182 164" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5" ${B('b3')}/>
+      <path d="M230 74 C240 100 238 132 224 158" stroke="#fff" stroke-width="2.2" fill="none" opacity=".55" ${B('b1')}/>
+      <rect class="shine" x="-60" y="-20" width="70" height="230" fill="url(#${u}sh)" transform="translate(-200 0) rotate(18 150 100)" opacity="0"/>
+    </g>
+    <circle cx="94" cy="60" r="2.4" fill="#fff"/>
+    <circle cx="82" cy="112" r="2" fill="#fff" opacity=".9"/>`;
+  }
+
   function implantSVG(viewBox) {
     const u = 'm' + (++uid);
     const sp = screwParts(u, 0);
@@ -94,9 +147,6 @@ window.AMI_ART = (() => {
     <radialGradient id="${u}cr" cx=".34" cy=".3" r=".9">
       <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#fbfaf7"/>
       <stop offset=".55" stop-color="#e4e8ef"/><stop offset=".8" stop-color="#b8c2d3"/><stop offset="1" stop-color="#8592ad"/>
-    </radialGradient>
-    <radialGradient id="${u}sss" cx=".5" cy=".86" r=".55">
-      <stop offset="0" stop-color="#f4e4cc" stop-opacity=".45"/><stop offset="1" stop-color="#f6e6cf" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="${u}low" x1="0" y1="0" x2="0" y2="1">
       <stop offset=".55" stop-color="#9aa7bf" stop-opacity="0"/><stop offset="1" stop-color="#8794ae" stop-opacity=".6"/>
@@ -135,7 +185,6 @@ window.AMI_ART = (() => {
       <circle cx="1" cy="1.2" r=".6" fill="#1f2740" opacity=".35"/><circle cx="3.6" cy="2.4" r=".5" fill="#fff" opacity=".55"/>
       <circle cx="2.1" cy="4.1" r=".45" fill="#1f2740" opacity=".25"/><circle cx="4.4" cy="4.6" r=".35" fill="#fff" opacity=".4"/>
     </pattern>
-    <clipPath id="${u}cc"><path d="${CROWN}"/></clipPath>
     <clipPath id="${u}bw"><path d="${ENV}"/></clipPath>
     <filter id="${u}b6" filterUnits="userSpaceOnUse" x="40" y="0" width="220" height="400"><feGaussianBlur stdDeviation="6"/></filter>
     <filter id="${u}b3" filterUnits="userSpaceOnUse" x="40" y="0" width="220" height="400"><feGaussianBlur stdDeviation="3"/></filter>
@@ -178,34 +227,7 @@ window.AMI_ART = (() => {
     <path d="M106 222 C120 228 180 228 194 222" stroke="#3b4560" stroke-width="1.2" fill="none" opacity=".5"/>
   </g>
 
-  <g class="pt pt--crown">
-    <path d="${CROWN}" fill="url(#${u}cr)"/>
-    <g clip-path="url(#${u}cc)">
-      <path d="${CROWN}" fill="url(#${u}sss)"/>
-      <path d="${CROWN}" fill="url(#${u}low)"/>
-      <!-- объём: тень справа и у шейки -->
-      <ellipse cx="240" cy="110" rx="34" ry="82" fill="#7e8ba6" opacity=".75" filter="url(#${u}b6)"/>
-      <ellipse cx="156" cy="192" rx="84" ry="22" fill="#7f8daa" opacity=".6" filter="url(#${u}b6)"/>
-      <!-- жевательная поверхность (видна чуть сверху) с бугорками и бороздками -->
-      <path d="M80 44 C94 30 122 32 150 38 C178 32 206 30 220 44 C208 60 180 66 150 66 C120 66 92 60 80 44 Z" fill="url(#${u}occ)"/>
-      <path d="M84 46 C98 58 124 64 150 64 C176 64 202 58 216 46" stroke="#b4bfd0" stroke-width="6" fill="none" opacity=".55" filter="url(#${u}b3)"/>
-      <path d="M104 49 C120 55 134 53 150 54 C166 53 180 55 196 49" stroke="#9eaac0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55" filter="url(#${u}b3)"/>
-      <path d="M108 50 C122 54 136 52 150 53 C164 52 178 54 192 50" stroke="#c2cad8" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".7" filter="url(#${u}b1)"/>
-      <ellipse cx="112" cy="40" rx="11" ry="4" fill="#fff" opacity=".95" filter="url(#${u}b1)"/>
-      <ellipse cx="188" cy="40" rx="10" ry="3.6" fill="#fff" opacity=".8" filter="url(#${u}b1)"/>
-      <!-- продольная бороздка между буграми на боковой поверхности -->
-      <path d="M156 70 C156 104 158 140 160 178" stroke="#a3afc4" stroke-width="16" fill="none" opacity=".28" filter="url(#${u}b6)"/>
-      <path d="M140 74 C138 106 140 140 142 172" stroke="#fff" stroke-width="10" fill="none" opacity=".35" filter="url(#${u}b6)"/>
-      <!-- блики эмали и световой контур справа -->
-      <ellipse cx="96" cy="92" rx="15" ry="44" fill="#fff" opacity=".95" filter="url(#${u}b6)"/>
-      <path d="M226 52 C236 76 236 112 224 146" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".7" filter="url(#${u}b1)"/>
-      <path d="M106 172 C130 180 170 180 194 172" stroke="#5c6982" stroke-width="2" fill="none" opacity=".45" filter="url(#${u}b1)"/>
-      <path d="${CROWN}" fill="none" stroke="#fff" stroke-width="2.4" opacity=".45"/>
-      <rect class="shine" x="-60" y="-20" width="70" height="230" fill="url(#${u}sh)" transform="translate(-200 0) rotate(18 150 100)" opacity="0"/>
-    </g>
-    <path d="M84 74 C80 92 82 112 88 128" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".95"/>
-    <circle cx="92" cy="62" r="2.6" fill="#fff"/>
-  </g>
+  <g class="pt pt--crown">${molar(u)}</g>
 </svg>`;
   }
 
