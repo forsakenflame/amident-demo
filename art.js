@@ -26,10 +26,10 @@ window.AMI_ART = (() => {
   const ENV = env + ' Z';
 
   // один виток спереди: θ от −90° до 90°, лёгкий прогиб вниз — смотрим чуть сверху
-  function crest(y0, dy) {
+  function crest(y0, dy, a0 = -Math.PI / 2, a1 = Math.PI / 2) {
     let d = '';
     for (let i = 0; i <= 14; i++) {
-      const th = -Math.PI / 2 + Math.PI * i / 14;
+      const th = a0 + (a1 - a0) * i / 14;
       const y = y0 + PITCH * (th + Math.PI / 2) / (2 * Math.PI);
       const r = ro(y);
       if (r < rc(y) + 0.5) continue;
@@ -44,9 +44,11 @@ window.AMI_ART = (() => {
     for (let y0 = 240 + off - PITCH; y0 < 368; y0 += PITCH) {
       const a = crest(y0, 0);
       if (!a) continue;
-      thr += `<path d="${crest(y0, 4.6)}" stroke="#2c3550" stroke-width="3.6" opacity=".6"/>` +
-             `<path d="${a}" stroke="url(#${u}tc)" stroke-width="5.6"/>` +
-             `<path d="${crest(y0, -1.9)}" stroke="#fff" stroke-width="1.4" opacity=".9"/>`;
+      thr += `<path d="${crest(y0, 5.2)}" stroke="#1f2740" stroke-width="4.4" opacity=".55"/>` +
+             `<path d="${crest(y0, 2.6)}" stroke="#56617a" stroke-width="3" opacity=".7"/>` +
+             `<path d="${a}" stroke="url(#${u}tc)" stroke-width="5.2"/>` +
+             `<path d="${crest(y0, -1.8)}" stroke="#eef2f7" stroke-width="1.2" opacity=".8"/>` +
+             `<path d="${crest(y0, -1.4, -1.25, -0.15)}" stroke="#fff" stroke-width="2.2"/>`;
     }
     // четыре режущие канавки у кончика
     const rot = 2 * Math.PI * y / PITCH;
@@ -71,78 +73,138 @@ window.AMI_ART = (() => {
   function implantSVG(viewBox) {
     const u = 'm' + (++uid);
     const sp = screwParts(u, 0);
+    // микрорезьба на полированной шейке: кольца, не спираль
+    let micro = '';
+    for (const y of [239, 243.5, 248]) {
+      const r = rc(y) + 0.6;
+      micro += `<path d="M${CX - r} ${y} Q${CX} ${y + 6.4} ${CX + r} ${y}" stroke="#2f3850" stroke-width="1.5" opacity=".55" fill="none"/>` +
+               `<path d="M${CX - r} ${y + 1.6} Q${CX} ${y + 8} ${CX + r} ${y + 1.6}" stroke="#fff" stroke-width="1" opacity=".8" fill="none"/>`;
+    }
+    // кольцевые проточки на абатменте
+    let grooves = '';
+    for (const y of [162, 175, 188]) {
+      const w = 22 + (y - 146) * 0.09;
+      grooves += `<path d="M${150 - w} ${y} Q150 ${y + 4.5} ${150 + w} ${y}" stroke="#4d5870" stroke-width="1.6" fill="none" opacity=".75"/>` +
+                 `<path d="M${150 - w} ${y + 1.8} Q150 ${y + 6.3} ${150 + w} ${y + 1.8}" stroke="#fff" stroke-width="1.1" fill="none" opacity=".9"/>`;
+    }
     return `
 <svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" focusable="false">
   <defs>
-    <radialGradient id="${u}cr" cx=".36" cy=".28" r=".85">
-      <stop offset="0" stop-color="#ffffff"/><stop offset=".34" stop-color="#f4f7fb"/>
-      <stop offset=".66" stop-color="#d9e0eb"/><stop offset="1" stop-color="#a9b5c9"/>
+    <!-- цирконий: чуть тёплый белый, плотная тень снизу и справа -->
+    <radialGradient id="${u}cr" cx=".34" cy=".3" r=".9">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#fbfaf7"/>
+      <stop offset=".55" stop-color="#e4e8ef"/><stop offset=".8" stop-color="#b8c2d3"/><stop offset="1" stop-color="#8592ad"/>
     </radialGradient>
-    <linearGradient id="${u}warm" x1="0" y1="0" x2="0" y2="1">
-      <stop offset=".6" stop-color="#f1e6d6" stop-opacity="0"/><stop offset="1" stop-color="#efe2cf" stop-opacity=".6"/>
-    </linearGradient>
+    <radialGradient id="${u}sss" cx=".5" cy=".86" r=".55">
+      <stop offset="0" stop-color="#f4e4cc" stop-opacity=".45"/><stop offset="1" stop-color="#f6e6cf" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="${u}low" x1="0" y1="0" x2="0" y2="1">
-      <stop offset=".5" stop-color="#b6c2d5" stop-opacity="0"/><stop offset="1" stop-color="#b6c2d5" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#9aa7bf" stop-opacity="0"/><stop offset="1" stop-color="#8794ae" stop-opacity=".6"/>
     </linearGradient>
+    <linearGradient id="${u}occ" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e8ef"/>
+    </linearGradient>
+    <!-- зеркальный титан: светлое «небо», тёмная полоса «горизонта», отражённый низ -->
     <linearGradient id="${u}ti" x1="0" x2="1">
-      <stop offset="0" stop-color="#76819a"/><stop offset=".26" stop-color="#d3d9e3"/>
-      <stop offset=".42" stop-color="#f5f7fa"/><stop offset=".68" stop-color="#a5aebe"/>
-      <stop offset="1" stop-color="#626e86"/>
+      <stop offset="0" stop-color="#55607a"/><stop offset=".14" stop-color="#9aa4b7"/>
+      <stop offset=".27" stop-color="#f3f6fa"/><stop offset=".34" stop-color="#ffffff"/>
+      <stop offset=".4" stop-color="#7c879e"/><stop offset=".47" stop-color="#b9c1cf"/>
+      <stop offset=".66" stop-color="#e6eaf0"/><stop offset=".84" stop-color="#8d97ab"/>
+      <stop offset="1" stop-color="#4d586f"/>
+    </linearGradient>
+    <linearGradient id="${u}tiV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1f2740" stop-opacity=".35"/>
     </linearGradient>
     <linearGradient id="${u}cyl" x1="0" x2="1">
-      <stop offset="0" stop-color="#3d4760" stop-opacity=".55"/><stop offset=".22" stop-color="#3d4760" stop-opacity="0"/>
-      <stop offset=".7" stop-color="#3d4760" stop-opacity="0"/><stop offset="1" stop-color="#3d4760" stop-opacity=".6"/>
+      <stop offset="0" stop-color="#2a3350" stop-opacity=".6"/><stop offset=".2" stop-color="#2a3350" stop-opacity="0"/>
+      <stop offset=".72" stop-color="#2a3350" stop-opacity="0"/><stop offset="1" stop-color="#2a3350" stop-opacity=".65"/>
     </linearGradient>
     <linearGradient id="${u}sh" x1="0" x2="1">
       <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
+    <linearGradient id="${u}fl" x1="0" x2="1"><stop offset="0" stop-color="#232b45" stop-opacity=".9"/><stop offset="1" stop-color="#7d889f" stop-opacity=".75"/></linearGradient>
+    <linearGradient id="${u}tc" gradientUnits="userSpaceOnUse" x1="106" x2="194">
+      <stop offset="0" stop-color="#717c94"/><stop offset=".24" stop-color="#dfe4ec"/>
+      <stop offset=".36" stop-color="#ffffff"/><stop offset=".44" stop-color="#9aa4b8"/>
+      <stop offset=".64" stop-color="#d5dbe4"/><stop offset="1" stop-color="#5d6880"/>
+    </linearGradient>
+    <!-- шероховатая (пескоструй) поверхность винта -->
+    <pattern id="${u}rg" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(23)">
+      <circle cx="1" cy="1.2" r=".6" fill="#1f2740" opacity=".35"/><circle cx="3.6" cy="2.4" r=".5" fill="#fff" opacity=".55"/>
+      <circle cx="2.1" cy="4.1" r=".45" fill="#1f2740" opacity=".25"/><circle cx="4.4" cy="4.6" r=".35" fill="#fff" opacity=".4"/>
+    </pattern>
     <clipPath id="${u}cc"><path d="${CROWN}"/></clipPath>
     <clipPath id="${u}bw"><path d="${ENV}"/></clipPath>
-    <linearGradient id="${u}fl" x1="0" x2="1"><stop offset="0" stop-color="#2a3350" stop-opacity=".85"/><stop offset="1" stop-color="#7d889f" stop-opacity=".75"/></linearGradient>
-    <linearGradient id="${u}tc" gradientUnits="userSpaceOnUse" x1="108" x2="192">
-      <stop offset="0" stop-color="#8590a6"/><stop offset=".3" stop-color="#e6eaf0"/>
-      <stop offset=".45" stop-color="#ffffff"/><stop offset=".72" stop-color="#b4bccb"/><stop offset="1" stop-color="#6c7890"/>
-    </linearGradient>
-    <filter id="${u}b6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
-    <filter id="${u}b3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="${u}b6" filterUnits="userSpaceOnUse" x="40" y="0" width="220" height="400"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="${u}b3" filterUnits="userSpaceOnUse" x="40" y="0" width="220" height="400"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="${u}b1" filterUnits="userSpaceOnUse" x="40" y="0" width="220" height="400"><feGaussianBlur stdDeviation="1.2"/></filter>
   </defs>
 
   <g class="pt pt--screw" data-u="${u}">
     <path d="${CORE}" fill="url(#${u}ti)"/>
     <g clip-path="url(#${u}bw)">
+      <rect x="100" y="252" width="100" height="140" fill="url(#${u}rg)" opacity=".4"/>
       <g class="thr" fill="none" stroke-linecap="round" stroke-linejoin="round">${sp.thr}</g>
       <g class="flu">${sp.flu}</g>
+      <rect x="100" y="232" width="100" height="20" fill="url(#${u}tiV)"/>
+      ${micro}
       <path d="${ENV}" fill="url(#${u}cyl)"/>
-      <path d="M133 238 L135 352" stroke="#fff" stroke-width="6" opacity=".35" filter="url(#${u}b3)"/>
+      <path d="M131 236 L134 356" stroke="#fff" stroke-width="5" opacity=".3" filter="url(#${u}b3)"/>
     </g>
-    <ellipse cx="150" cy="232" rx="34" ry="5" fill="#c9d0db"/>
-    <ellipse cx="150" cy="232" rx="11" ry="2.4" fill="#59647a"/>
+    <!-- платформа: полированный край и шестигранник внутри -->
+    <ellipse cx="150" cy="232" rx="34" ry="5.4" fill="url(#${u}ti)"/>
+    <ellipse cx="150" cy="231.4" rx="30" ry="4.2" fill="#dfe4eb"/>
+    <path d="M141 231.4 L145.5 229 H154.5 L159 231.4 L154.5 233.8 H145.5 Z" fill="#3a4360"/>
+    <path d="M145.5 233.8 H154.5 L159 231.4" stroke="#8d97ab" stroke-width=".8" fill="none"/>
   </g>
 
   <g class="pt pt--abut">
-    <path d="M127 148 L173 148 L179 208 L121 208 Z" fill="url(#${u}ti)"/>
-    <path d="M125 166 H175 M123 182 H177 M122 196 H178" stroke="#8c96a8" stroke-width="1.3" opacity=".7"/>
-    <path d="M110 205 H190 Q197 205 197 212 V220 Q197 227 190 227 H110 Q103 227 103 220 V212 Q103 205 110 205 Z" fill="url(#${u}ti)"/>
-    <path d="M110 210 H190" stroke="#fff" stroke-width="1.6" opacity=".75" stroke-linecap="round"/>
+    <!-- столбик с плоской гранью против проворота -->
+    <path d="M128 146 L172 146 L177.5 207 L122.5 207 Z" fill="url(#${u}ti)"/>
+    <path d="M141 147 L159 147 L161 206 L139 206 Z" fill="#fff" opacity=".22"/>
+    <path d="M141 147 L139 206 M159 147 L161 206" stroke="#fff" stroke-width=".9" opacity=".6"/>
+    <path d="M128 146 L172 146 L177.5 207 L122.5 207 Z" fill="url(#${u}cyl)"/>
+    ${grooves}
+    <!-- фаска сверху и отверстие под винт -->
+    <ellipse cx="150" cy="146" rx="22" ry="4" fill="#eef1f5"/>
+    <ellipse cx="150" cy="146" rx="22" ry="4" fill="none" stroke="#9aa4b7" stroke-width=".8"/>
+    <ellipse cx="150" cy="146.2" rx="7.5" ry="2.1" fill="#2f3850"/>
+    <!-- расширение у десны: зеркальная «юбка» -->
+    <path d="M122.5 206 C118 212 106 213 104 219 C106 227 122 230 150 230 C178 230 194 227 196 219 C194 213 182 212 177.5 206 Z" fill="url(#${u}ti)"/>
+    <path d="M122.5 206 C118 212 106 213 104 219 C106 227 122 230 150 230 C178 230 194 227 196 219 C194 213 182 212 177.5 206 Z" fill="url(#${u}tiV)"/>
+    <path d="M108 216 C118 211 132 210 150 210 C168 210 182 211 192 216" stroke="#fff" stroke-width="1.6" fill="none" opacity=".85"/>
+    <path d="M106 222 C120 228 180 228 194 222" stroke="#3b4560" stroke-width="1.2" fill="none" opacity=".5"/>
   </g>
 
   <g class="pt pt--crown">
     <path d="${CROWN}" fill="url(#${u}cr)"/>
     <g clip-path="url(#${u}cc)">
+      <path d="${CROWN}" fill="url(#${u}sss)"/>
       <path d="${CROWN}" fill="url(#${u}low)"/>
-      <path d="${CROWN}" fill="url(#${u}warm)"/>
-      <ellipse cx="236" cy="112" rx="34" ry="80" fill="#8796b2" opacity=".7" filter="url(#${u}b6)"/>
-      <ellipse cx="160" cy="190" rx="80" ry="22" fill="#8a99b4" opacity=".6" filter="url(#${u}b6)"/>
-      <path d="M78 40 C92 22 112 18 130 28 M170 28 C188 18 208 22 222 40" stroke="#e3ebf6" stroke-width="5" fill="none" opacity=".9" filter="url(#${u}b3)"/>
-      <path d="M110 38 C128 58 172 58 190 38" stroke="#a9b6cc" stroke-width="12" fill="none" opacity=".5" filter="url(#${u}b6)"/>
-      <path d="M126 46 C138 56 162 56 174 46" stroke="#c3ccda" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
-      <ellipse cx="98" cy="86" rx="16" ry="42" fill="#fff" opacity=".9" filter="url(#${u}b6)"/>
-      <path d="${CROWN}" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>
+      <!-- объём: тень справа и у шейки -->
+      <ellipse cx="240" cy="110" rx="34" ry="82" fill="#7e8ba6" opacity=".75" filter="url(#${u}b6)"/>
+      <ellipse cx="156" cy="192" rx="84" ry="22" fill="#7f8daa" opacity=".6" filter="url(#${u}b6)"/>
+      <!-- жевательная поверхность (видна чуть сверху) с бугорками и бороздками -->
+      <path d="M80 44 C94 30 122 32 150 38 C178 32 206 30 220 44 C208 60 180 66 150 66 C120 66 92 60 80 44 Z" fill="url(#${u}occ)"/>
+      <path d="M84 46 C98 58 124 64 150 64 C176 64 202 58 216 46" stroke="#b4bfd0" stroke-width="6" fill="none" opacity=".55" filter="url(#${u}b3)"/>
+      <path d="M104 49 C120 55 134 53 150 54 C166 53 180 55 196 49" stroke="#9eaac0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55" filter="url(#${u}b3)"/>
+      <path d="M108 50 C122 54 136 52 150 53 C164 52 178 54 192 50" stroke="#c2cad8" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".7" filter="url(#${u}b1)"/>
+      <ellipse cx="112" cy="40" rx="11" ry="4" fill="#fff" opacity=".95" filter="url(#${u}b1)"/>
+      <ellipse cx="188" cy="40" rx="10" ry="3.6" fill="#fff" opacity=".8" filter="url(#${u}b1)"/>
+      <!-- продольная бороздка между буграми на боковой поверхности -->
+      <path d="M156 70 C156 104 158 140 160 178" stroke="#a3afc4" stroke-width="16" fill="none" opacity=".28" filter="url(#${u}b6)"/>
+      <path d="M140 74 C138 106 140 140 142 172" stroke="#fff" stroke-width="10" fill="none" opacity=".35" filter="url(#${u}b6)"/>
+      <!-- блики эмали и световой контур справа -->
+      <ellipse cx="96" cy="92" rx="15" ry="44" fill="#fff" opacity=".95" filter="url(#${u}b6)"/>
+      <path d="M226 52 C236 76 236 112 224 146" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".7" filter="url(#${u}b1)"/>
+      <path d="M106 172 C130 180 170 180 194 172" stroke="#5c6982" stroke-width="2" fill="none" opacity=".45" filter="url(#${u}b1)"/>
+      <path d="${CROWN}" fill="none" stroke="#fff" stroke-width="2.4" opacity=".45"/>
       <rect class="shine" x="-60" y="-20" width="70" height="230" fill="url(#${u}sh)" transform="translate(-200 0) rotate(18 150 100)" opacity="0"/>
     </g>
-    <path d="M86 72 C82 90 84 110 90 126" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".95"/>
-    <ellipse cx="114" cy="30" rx="10" ry="4" fill="#fff" opacity=".95" filter="url(#${u}b3)"/>
+    <path d="M84 74 C80 92 82 112 88 128" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".95"/>
+    <circle cx="92" cy="62" r="2.6" fill="#fff"/>
   </g>
 </svg>`;
   }
