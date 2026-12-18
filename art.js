@@ -70,57 +70,46 @@ window.AMI_ART = (() => {
     return { thr, flu };
   }
 
-  /* Коронка-моляр (по референсу): один цельный силуэт — сверху видны четыре
-     бугорка (задние выглядывают), спереди две выпуклые доли; форму задают
-     мягкие тени-складки и глянцевые блики, а не отдельные контуры. */
-  const MOLAR = 'M118 184 C96 176 66 150 62 112 C58 86 60 64 72 52 C76 32 102 16 122 22 C134 26 144 36 150 44 C156 36 166 22 184 20 C202 18 222 30 228 52 C240 66 244 90 238 114 C232 150 206 176 184 184 C166 190 136 190 118 184 Z';
+  /* Коронка (по референсу): гладкая, глянцевая; бугорки видны только по
+     волнистому верхнему краю, бока слегка выпуклые и сужаются к шейке. */
+  const MOLAR = 'M112 186 C88 176 64 142 64 102 C64 72 66 48 72 34 C78 18 96 10 112 14 C126 17 132 32 146 32 C158 32 162 12 182 12 C200 12 206 26 214 32 C226 22 238 30 236 48 C238 72 238 104 232 128 C224 158 206 178 188 186 C170 192 130 192 112 186 Z';
   function molar(u) {
     const B = (n) => `filter="url(#${u}${n})"`;
     return `
     <defs>
-      <radialGradient id="${u}mg" cx=".34" cy=".3" r=".95">
-        <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#f8f9fa"/>
-        <stop offset=".6" stop-color="#e2e6ec"/><stop offset=".85" stop-color="#b9c2d1"/><stop offset="1" stop-color="#8e9ab1"/>
+      <radialGradient id="${u}mg" cx=".32" cy=".3" r=".95">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".26" stop-color="#f4f5f7"/>
+        <stop offset=".55" stop-color="#d9dde4"/><stop offset=".8" stop-color="#aab2c0"/><stop offset="1" stop-color="#7d8698"/>
       </radialGradient>
-      <radialGradient id="${u}sss" cx=".5" cy=".92" r=".5"><stop offset="0" stop-color="#f2e2c9" stop-opacity=".45"/><stop offset="1" stop-color="#f2e2c9" stop-opacity="0"/></radialGradient>
-      <radialGradient id="${u}dome" cx=".42" cy=".38" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${u}sss" cx=".5" cy=".92" r=".5"><stop offset="0" stop-color="#f2e2c9" stop-opacity=".4"/><stop offset="1" stop-color="#f2e2c9" stop-opacity="0"/></radialGradient>
       <clipPath id="${u}cc"><path d="${MOLAR}"/></clipPath>
     </defs>
     <path d="${MOLAR}" fill="url(#${u}mg)"/>
     <g clip-path="url(#${u}cc)">
       <path d="${MOLAR}" fill="url(#${u}sss)"/>
-      <!-- жевательная ямка между бугорками и бороздки -->
-      <ellipse cx="150" cy="54" rx="44" ry="13" fill="#9aa6bc" opacity=".55" ${B('b6')}/>
-      <path d="M150 38 C149 48 151 58 150 70" stroke="#7f8ca8" stroke-width="5" fill="none" opacity=".55" ${B('b3')}/>
-      <path d="M108 52 C124 58 138 56 150 56 C162 56 176 58 192 52" stroke="#8592ad" stroke-width="4" fill="none" opacity=".45" ${B('b3')}/>
-      <!-- задние бугорки отделены от передних мягкой тенью -->
-      <path d="M74 58 C94 46 122 44 146 54 M154 54 C178 44 206 46 226 58" stroke="#7f8ca8" stroke-width="5" fill="none" opacity=".6" ${B('b3')}/>
-      <!-- борозда между двумя передними долями -->
-      <path d="M150 48 C148 90 150 140 152 184" stroke="#7d8aa6" stroke-width="10" fill="none" opacity=".5" ${B('b6')}/>
-      <path d="M150 74 C149 100 150 130 151 160" stroke="#8a97b0" stroke-width="3" fill="none" opacity=".45" ${B('b1')}/>
-      <!-- купола передних бугорков -->
-      <ellipse cx="104" cy="74" rx="40" ry="30" fill="url(#${u}dome)"/>
-      <ellipse cx="196" cy="74" rx="40" ry="30" fill="url(#${u}dome)" opacity=".8"/>
-      <path d="M66 98 C84 108 122 110 146 98" stroke="#8592ad" stroke-width="5" fill="none" opacity=".45" ${B('b3')}/>
-      <path d="M154 98 C178 110 216 108 234 98" stroke="#8592ad" stroke-width="5" fill="none" opacity=".5" ${B('b3')}/>
-      <!-- выпуклость передних бугорков: полутень под ними -->
-      <path d="M64 108 C86 116 120 116 146 106 M154 106 C180 116 214 116 236 108" stroke="#a3aec2" stroke-width="10" fill="none" opacity=".35" ${B('b6')}/>
-      <!-- тень справа и у шейки -->
-      <ellipse cx="248" cy="118" rx="30" ry="84" fill="#6d7b98" opacity=".55" ${B('b6')}/>
-      <ellipse cx="150" cy="198" rx="74" ry="22" fill="#6d7b98" opacity=".6" ${B('b6')}/>
-      <!-- глянец: блики на бугорках и долях -->
-      <ellipse cx="100" cy="66" rx="20" ry="10" fill="#fff" opacity=".95" ${B('b3')} transform="rotate(-24 100 66)"/>
-      <ellipse cx="192" cy="64" rx="17" ry="8" fill="#fff" opacity=".75" ${B('b3')} transform="rotate(-16 192 64)"/>
-      <ellipse cx="114" cy="32" rx="10" ry="4.5" fill="#fff" opacity=".9" ${B('b1')} transform="rotate(-12 114 32)"/>
-      <ellipse cx="184" cy="30" rx="9" ry="4" fill="#fff" opacity=".7" ${B('b1')}/>
-      <ellipse cx="98" cy="128" rx="20" ry="40" fill="#fff" opacity=".7" ${B('b6')}/>
-      <path d="M80 104 C76 126 82 148 94 164" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".95" ${B('b1')}/>
-      <path d="M174 110 C170 132 174 150 182 164" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5" ${B('b3')}/>
-      <path d="M230 74 C240 100 238 132 224 158" stroke="#fff" stroke-width="2.2" fill="none" opacity=".55" ${B('b1')}/>
+      <!-- лёгкая тень под верхним краем: чувствуется жевательная поверхность -->
+      <path d="M70 44 C90 32 116 40 146 44 C168 38 200 36 234 54" stroke="#8a93a6" stroke-width="12" fill="none" opacity=".45" ${B('b6')}/>
+      <!-- впадины между бугорками -->
+      <ellipse cx="146" cy="40" rx="10" ry="16" fill="#8a93a6" opacity=".55" ${B('b3')}/>
+      <ellipse cx="213" cy="38" rx="6" ry="12" fill="#8a93a6" opacity=".5" ${B('b3')}/>
+      <!-- выпуклость бугорков: свет сверху, полутень ниже -->
+      <ellipse cx="108" cy="30" rx="30" ry="14" fill="#fff" opacity=".7" ${B('b3')}/>
+      <ellipse cx="182" cy="28" rx="26" ry="13" fill="#fff" opacity=".6" ${B('b3')}/>
+      <!-- объём: тень справа и у шейки -->
+      <ellipse cx="246" cy="112" rx="36" ry="90" fill="#636d82" opacity=".6" ${B('b6')}/>
+      <ellipse cx="196" cy="120" rx="22" ry="60" fill="#8a93a6" opacity=".25" ${B('b6')}/>
+      <path d="M66 60 C60 100 66 146 104 182" stroke="#8a93a6" stroke-width="10" fill="none" opacity=".4" ${B('b6')}/>
+      <ellipse cx="150" cy="200" rx="78" ry="26" fill="#636d82" opacity=".65" ${B('b6')}/>
+      <!-- глянец: большой мягкий блик слева, яркие блики на бугорках -->
+      <ellipse cx="98" cy="96" rx="20" ry="52" fill="#fff" opacity=".9" ${B('b6')}/>
+      <path d="M80 70 C76 96 78 124 88 148" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".95" ${B('b1')}/>
+      <ellipse cx="186" cy="22" rx="15" ry="5" fill="#fff" ${B('b1')} transform="rotate(-6 186 22)"/>
+      <ellipse cx="102" cy="24" rx="11" ry="4.5" fill="#fff" ${B('b1')} transform="rotate(-18 102 24)"/>
+      <ellipse cx="224" cy="40" rx="5" ry="3" fill="#fff" opacity=".8" ${B('b1')}/>
+      <path d="M230 64 C236 92 234 122 222 150" stroke="#fff" stroke-width="2.4" fill="none" opacity=".55" ${B('b1')}/>
       <rect class="shine" x="-60" y="-20" width="70" height="230" fill="url(#${u}sh)" transform="translate(-200 0) rotate(18 150 100)" opacity="0"/>
     </g>
-    <circle cx="94" cy="60" r="2.4" fill="#fff"/>
-    <circle cx="82" cy="112" r="2" fill="#fff" opacity=".9"/>`;
+    <circle cx="86" cy="62" r="2.2" fill="#fff"/>`;
   }
 
   function implantSVG(viewBox) {
