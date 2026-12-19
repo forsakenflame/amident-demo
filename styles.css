@@ -161,6 +161,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .implant--big { height: min(86%, 700px); aspect-ratio: 300 / 600; }
 .implant--big svg { height: 100%; width: auto; margin: 0 auto; }
 .implant--big .pt { transition: opacity .3s var(--ease); }
+/* 3D-модель поверх рисунка: появляется плавно, рисунок остаётся запасным */
+.implant3d { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .5s var(--ease); }
+.implant--hero .implant3d { height: 140%; }
+.implant.is-3d .implant3d { opacity: 1; }
+.implant > svg { transition: opacity .5s var(--ease); }
+.implant.is-3d > svg { opacity: 0; }
 /* части приглушаются только в разобранном виде; собранный зуб — цельный */
 .implant--big.is-apart[data-active] .pt { opacity: .4; }
 .implant--big.is-apart[data-active="crown"] .pt--crown,

@@ -27,7 +27,9 @@
   // сборка: винт вкручивается → абатмент садится → коронка встаёт сверху → блик
   const heroSvg = $('.implant--hero svg');
   const hS = $('.pt--screw', heroSvg), hA = $('.pt--abut', heroSvg), hC = $('.pt--crown', heroSvg), hShine = $('.shine', heroSvg);
+  const ST = window.AMI_STATE || (window.AMI_STATE = { heroMs: 0, ex: 0 });
   function heroFrame(ms) {
+    ST.heroMs = ms;
     // винт ввинчивается: ~4 оборота, к концу замедляется, как под ключом
     const k1 = clamp01(ms / 2000);
     ART.setScrew(heroSvg, -60 * Math.pow(1 - k1, 2.2));
@@ -52,7 +54,9 @@
     requestAnimationFrame(loop);
   }
   heroFrame(0);
-  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 400))])
+  // сборка ждёт 3D-модель (tooth3d.js), но не дольше 2,5 с — иначе играет рисунок
+  const ready3d = new Promise((r) => { window.AMI_3D_DONE = r; setTimeout(r, 2500); });
+  Promise.all([ready3d, Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 400))])])
     .then(() => { document.body.classList.add('is-ready'); playHero(); });
 
   const track = $('.explode__track');
@@ -72,6 +76,7 @@
   // разбор по очереди: коронка снимается с лёгким наклоном → абатмент
   // поднимается → винт выкручивается вниз (резьба вращается)
   function explodeAt(e) {
+    ST.ex = e;
     const kc = ease(e / 0.55), ka = ease((e - 0.22) / 0.5), ks = ease((e - 0.36) / 0.64);
     const tilt = -6 * Math.sin(Math.PI * kc);
     pc.setAttribute('transform', `translate(0 ${(-96 * kc).toFixed(2)}) rotate(${tilt.toFixed(2)} 150 170)`);
