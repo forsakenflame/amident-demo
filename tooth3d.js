@@ -22,7 +22,7 @@ const ease = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 /* ---------- геометрия ---------- */
 // коронка-моляр: сфера → скруглённый «кубик», мягкое сужение к шейке, 4 бугорка сверху
 function crownGeo() {
-  let g = new THREE.SphereGeometry(1, small ? 150 : 220, small ? 110 : 160);
+  let g = new THREE.SphereGeometry(1, 280, 200);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -44,13 +44,13 @@ function crownGeo() {
 function abutGeo() {
   const pts = [[0, -0.35], [0.36, -0.35], [0.38, -0.37], [0.44, -0.95], [0.47, -1.05], [0.6, -1.2], [0.61, -1.26], [0.57, -1.33], [0, -1.33]]
     .reverse().map(([r, y]) => new THREE.Vector2(r, y));
-  return new THREE.LatheGeometry(pts, small ? 96 : 160);
+  return new THREE.LatheGeometry(pts, 160);
 }
 // винт: радиус зависит от фазы винтовой линии — настоящая резьба;
 // сверху полированная шейка с микрокольцами, у кончика три режущие канавки
 const Y0 = -1.33, Y1 = -3.75, PITCH = 0.2;
 function screwGeo() {
-  const nT = small ? 120 : 180, nY = small ? 460 : 700, pos = [], idx = [];
+  const nT = 180, nY = 700, pos = [], idx = [];
   for (let j = 0; j <= nY; j++) {
     const t = j / nY, y = Y0 + (Y1 - Y0) * t, d = Y0 - y;
     for (let i = 0; i <= nT; i++) {
@@ -98,7 +98,6 @@ const geo = () => GEO || (GEO = { crown: crownGeo(), abut: abutGeo(), screw: scr
 /* ---------- сцена для одного места на странице ---------- */
 function makeView(box, kind) {
   const ren = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  ren.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
   ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05;
   const cv = ren.domElement; cv.className = 'implant3d';
   box.append(cv);
@@ -114,10 +113,10 @@ function makeView(box, kind) {
 
   const G = geo();
   const mat = {
-    crown: new THREE.MeshPhysicalMaterial({ color: 0xf8f7f4, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.04, sheen: 0.25, sheenColor: 0xffffff, transparent: true }),
-    abut: new THREE.MeshPhysicalMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.12, side: THREE.DoubleSide, transparent: true }),
-    screw: new THREE.MeshPhysicalMaterial({ color: 0xbfc4cc, metalness: 1, roughness: 0.3, side: THREE.DoubleSide, transparent: true }),
-    hex: new THREE.MeshStandardMaterial({ color: 0x1c2233, metalness: 0.6, roughness: 0.5, transparent: true }),
+    crown: new THREE.MeshPhysicalMaterial({ color: 0xf8f7f4, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.12 }),
+    abut: new THREE.MeshPhysicalMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.14, side: THREE.DoubleSide }),
+    screw: new THREE.MeshPhysicalMaterial({ color: 0xbfc4cc, metalness: 1, roughness: 0.3, side: THREE.DoubleSide }),
+    hex: new THREE.MeshStandardMaterial({ color: 0x1c2233, metalness: 0.6, roughness: 0.5 }),
   };
   const root = new THREE.Group(); root.rotation.x = 0.34; scene.add(root);
   const spin = new THREE.Group(); root.add(spin);
@@ -136,6 +135,13 @@ function makeView(box, kind) {
   const fit = () => {
     const w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return;
+    // чёткость: рисуем в 2 раза подробнее экрана и браузер уменьшает —
+    // так края коронки гладкие (встроенное сглаживание WebGL работает не везде);
+    // при увеличении страницы пальцами — ещё подробнее; не больше ~3,5 млн точек
+    const zoom = window.visualViewport ? Math.max(1, visualViewport.scale) : 1;
+    let pr = Math.min(Math.max(devicePixelRatio, 1) * 2 * zoom, 6);
+    pr = Math.max(1, Math.min(pr, Math.sqrt(3.5e6 / (w * h))));
+    ren.setPixelRatio(pr);
     ren.setSize(w, h, false);
     cam.aspect = w / h;
     const d = frame.h / 2 / Math.tan(THREE.MathUtils.degToRad(13));
@@ -145,6 +151,7 @@ function makeView(box, kind) {
   };
   let visible = true, need = true;
   new ResizeObserver(fit).observe(cv);
+  if (window.visualViewport) { let zt; visualViewport.addEventListener('resize', () => { clearTimeout(zt); zt = setTimeout(fit, 150); }); }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(box);
   fit();
 
@@ -187,7 +194,11 @@ function makeView(box, kind) {
       }
       spin.rotation.y = -0.6 + turn * 1.2;
     }
-    for (const m of Object.values(mat)) m.depthWrite = m.opacity > 0.99;
+    // прозрачность включаем только пока часть проявляется/приглушена — иначе края чище
+    for (const m of Object.values(mat)) {
+      const tr = m.opacity < 0.995;
+      if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr; m.needsUpdate = true; }
+    }
   }
   return {
     tick(now) {
